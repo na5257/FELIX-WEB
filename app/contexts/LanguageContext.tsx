@@ -48,7 +48,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Hero
     'hero.tag': 'Klinisk Forsøg — Psykiatrisk Center København',
     'hero.title': 'FELIX Studiet',
-    'hero.subtitle': 'Et nyt lys på hjernens sundhed',
+    'hero.subtitle': 'Ikke-invasiv neurostimulering for behandling af svær depressiv lidelse',
     'hero.description': 'Et randomiseret, dobbeltblindet klinisk forsøg, der undersøger om 40 Hz lysneurostimulering kan lindre symptomer på depression.',
     'hero.cta.learn': 'Læs mere om studiet',
     'hero.cta.learn.study': 'Om studiet',
@@ -58,7 +58,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Background
     'bg.label': 'Baggrund',
     'bg.title': 'Om FELIX',
-    'bg.p1': 'FELIX er en klinisk forskningsprotokol, der undersøger, om non-invasiv 40 Hz gamma-neurostimulering leveret via lys kan reducere depressive symptomer. Studiet tager afsæt i behovet for nye og skalerbare behandlingsmuligheder ved depression, hvor en betydelig andel af patienter ikke opnår tilstrækkelig effekt af eksisterende behandlinger.',
+    'bg.p1': 'FELIX er en klinisk forskningsprotokol, der undersøger effekten af non-invasiv 40 Hz gamma-neurostimulering, leveret via lys, på depressive symptomer. Studiet tager afsæt i behovet for nye og skalerbare behandlingsmuligheder ved depression, hvor en betydelig andel af patienter ikke opnår tilstrækkelig effekt af eksisterende behandlinger.',
     'bg.p2': 'Projektet er udviklet inden for Horizon Europes Marie Skłodowska-Curie Actions-program under Astrotech-konsortiet, et tværfagligt forsknings- og uddannelsessamarbejde med 15 early-stage researchers på tværs af værtsinstitutioner og projekter inden for astrocytbiologi, neuroteknologi og lysbaseret stimulering. Med udgangspunkt i en voksende præklinisk og translationel evidensbase, der forbinder 40 Hz sensorisk stimulering med neurobiologiske effekter — herunder forstærket gamma-oscillatorisk aktivitet, glymfatisk clearance og neuroimmun modulation — udgør FELIX en væsentlig del af de tidlige bestræbelser på systematisk at evaluere denne intervention i en psykiatrisk population. Studiet sigter ikke kun mod at vurdere klinisk effekt, men også mod at bidrage med mekanistisk indsigt i de neurofysiologiske processer, som gamma-frekvent entrainment engagerer i konteksten af svær depressiv lidelse.',
     'bg.p3': 'Studiet gennemføres som et randomiseret, dobbeltblindet, placebokontrolleret forsøg ved Psykiatrisk Center København i samarbejde med Danmarks Tekniske Universitet og OptoCeutics ApS, som har udviklet den patenterede teknologi til usynlig spektral flimmer. Ved at afprøve en hjemmebaseret og non-invasiv intervention undersøger FELIX også, om denne tilgang kan være praktisk gennemførlig og potentielt skalerbar som supplement til eksisterende depressionsbehandling.',
     'bg.stat1.value': '60',
@@ -282,7 +282,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Hero
     'hero.tag': 'Clinical Trial — Psychiatric Centre Copenhagen',
     'hero.title': 'The FELIX Study',
-    'hero.subtitle': 'A new light on brain health',
+    'hero.subtitle': 'Investigating non-invasive neurostimulation for Major Depressive Disorder',
     'hero.description': 'A randomized, double-blinded clinical trial investigating whether 40 Hz light neurostimulation can alleviate symptoms of depression.',
     'hero.cta.learn': 'Learn about the study',
     'hero.cta.learn.study': 'The study',
@@ -292,7 +292,7 @@ const translations: Record<Language, Record<string, string>> = {
     // Background
     'bg.label': 'Background',
     'bg.title': 'About FELIX',
-    'bg.p1': 'FELIX is a clinical research protocol investigating whether non-invasive 40 Hz gamma neurostimulation delivered through light can reduce depressive symptoms. The study is motivated by the need for novel and scalable treatment options for depression, where a substantial proportion of patients do not achieve sufficient benefit from existing interventions.',
+    'bg.p1': 'FELIX is a clinical research protocol investigating the effect of non-invasive 40 Hz gamma neurostimulation, delivered through light, on depressive symptoms. The study is motivated by the need for novel and scalable treatment options for depression, where a substantial proportion of patients do not achieve sufficient benefit from existing interventions.',
     'bg.p2': 'The project was developed within Horizon Europe\'s Marie Skłodowska-Curie Actions programme under the Astrotech consortium, a multidisciplinary research and training network comprising 15 early-stage researchers across host institutions and projects spanning astrocyte biology, neurotechnology, and light-based stimulation. Building on a growing preclinical and translational evidence base linking 40 Hz sensory stimulation to neurobiological effects — including enhanced gamma-band oscillatory activity, glymphatic clearance, and neuroimmune modulation — FELIX constitutes a significant part of the early efforts to systematically evaluate this intervention in a psychiatric population. The study aims not only to assess clinical efficacy, but to contribute mechanistic insight into the neurophysiological processes engaged by gamma-frequency entrainment in the context of major depressive disorder.',
     'bg.p3': 'The study is conducted as a randomized, double-blinded, placebo-controlled trial at Psychiatric Centre Copenhagen in collaboration with the Technical University of Denmark and OptoCeutics ApS, developer of the patented Invisible Spectral Flicker technology. By evaluating a home-based, non-invasive intervention, FELIX examines whether this approach may be practical and potentially scalable as an adjunct to existing depression treatment.',
     'bg.stat1.value': '60',
@@ -343,9 +343,9 @@ const translations: Record<Language, Record<string, string>> = {
     'sci.eeg.note': 'EEG is therefore included as a mechanistic secondary endpoint: not because gamma is already an established clinical biomarker, but because it offers a way to examine the relationship between symptom change and measurable change in circuit function.',
     'sci.gamma.title': 'Gamma as a marker of circuit organization',
     'sci.gamma.summary': 'Gamma reflects precise excitatory-inhibitory timing and is closely linked to information selection, local circuit integrity, and plasticity.',
-    'sci.gamma.p1': 'Gamma oscillations, typically in the 30-80 Hz range, emerge when neuronal populations must coordinate activity with high temporal precision. They are associated with attention, working memory, sensory integration, and the selective routing of information. [1,6]',
-    'sci.gamma.p2': 'At the microcircuit level, gamma arises from reciprocal interactions between excitatory pyramidal cells and inhibitory interneurons, especially parvalbumin-positive (PV+) and somatostatin-positive (SST+) populations. These cell types are central to precise timing and are also relevant to stress-related and depressive pathology. [1,5,6]',
-    'sci.gamma.p3': 'Gamma is not simply a frequency component within an EEG trace. It is also linked to synaptic plasticity, long-term potentiation, and cross-frequency coupling, which makes it informative not only about coordination in the moment, but also about when networks may strengthen, reorganize, and adapt. [5,6]',
+    'sci.gamma.p1': 'Gamma oscillations are rhythmic patterns of brain activity, usually in the 30-80 Hz range, that appear when populations of neurons need to coordinate their firing with high temporal precision. In practical terms, gamma tends to increase during attention, working memory, sensory integration, and the selective routing of information—that is, the brain\'s ability to prioritize relevant signals while filtering out the rest. [1,6]',
+    'sci.gamma.p2': 'At the level of local circuits, gamma arises from the back-and-forth interaction between excitatory pyramidal cells and inhibitory interneurons. Two interneuron types are especially important: parvalbumin-positive (PV+) and somatostatin-positive (SST+) cells. These populations set the precise timing that gamma depends on, and they are also implicated in stress-related and depressive pathology, which is part of what makes gamma clinically relevant. [1,5,6]',
+    'sci.gamma.p3': 'Importantly, gamma is more than just a frequency band visible in an EEG trace. It is also tied to synaptic plasticity, long-term potentiation, and cross-frequency coupling (the coordination between slower and faster brain rhythms). This means gamma reflects not only how well a network is coordinating in the moment, but also when that network is primed to strengthen, reorganize, and adapt. [5,6]',
     'sci.depression.title': 'How does dysregulation appear in depression?',
     'sci.depression.summary': 'The literature does not point to one universal gamma deficit, but to heterogeneous dysregulation across mood-relevant circuits.',
     'sci.depression.p1': 'The findings are regional and context dependent. Abnormal gamma activity has been described in medial prefrontal cortex, hippocampus, nucleus accumbens, anterior cingulate cortex, and temporal regions. In some paradigms gamma is reduced; in others it is elevated or poorly coordinated across regions. [1,6]',
