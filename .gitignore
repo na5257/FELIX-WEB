@@ -3,3 +3,7 @@ node_modules
 .next
 out
 .DS_Store
+*.tsbuildinfo
+dist
+assets/exports
+resources/*.mp3
