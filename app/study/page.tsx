@@ -89,7 +89,7 @@ export default function StudyPage() {
             <div className="card-nature p-8 h-full">
               <h3 className="text-lg font-medium text-[var(--foreground)] mb-4">{t("measure.secondary.title")}</h3>
               <ul className="space-y-3">
-                {[1, 2, 3, 4, 5].map((n) => (
+                {[1, 2, 3, 4].map((n) => (
                   <li key={n} className="flex items-start gap-3">
                     <div className="w-5 h-5 rounded-full bg-[var(--color-sage)]/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                       <svg className="w-3 h-3 text-[var(--color-sage)]" fill="currentColor" viewBox="0 0 20 20">
@@ -100,6 +100,10 @@ export default function StudyPage() {
                   </li>
                 ))}
               </ul>
+              <div className="mt-6 pt-5 border-t border-[var(--color-sage)]/20">
+                <h4 className="text-sm font-medium text-[var(--foreground)] mb-2">{t("measure.exploratory.title")}</h4>
+                <p className="text-sm text-[var(--muted)] body-text">{t("measure.exploratory.desc")}</p>
+              </div>
             </div>
 
             <div className="card-nature p-8 h-full">

@@ -98,8 +98,8 @@ export default function SciencePage() {
     {
       id: 2,
       citation:
-        "Sharpe RLS, Mahmud M, Kaiser MS, Chen J. Gamma entrainment frequency affects mood, memory and cognition: an exploratory pilot study. Brain Informatics. 2020.",
-      href: "https://doi.org/10.1186/s40708-020-00119-9",
+        "Agger MP, Carstensen MS, Henney MA, et al. Novel invisible spectral flicker induces 40 Hz neural entrainment with similar spatial distribution as 40 Hz stroboscopic light. Journal of Alzheimer's Disease. 2022.",
+      href: "https://doi.org/10.3233/JAD-220081",
     },
     {
       id: 3,
@@ -122,7 +122,7 @@ export default function SciencePage() {
     {
       id: 6,
       citation:
-        "Yin YY, Li YF. Role of neural oscillations in depression: highlights on gamma oscillations. Translational Psychiatry. 2026. Article in press.",
+        "Yin YY, Li YF. Role of neural oscillations in depression: highlights on gamma oscillations. Translational Psychiatry. 2026;16:258.",
       href: "https://doi.org/10.1038/s41398-026-03991-x",
     },
     {
@@ -130,6 +130,60 @@ export default function SciencePage() {
       citation:
         "Yao J, Zhang L, Zhang C, et al. Rhythmic gamma frequency light flickering ameliorates stress-related behaviors and cognitive deficits by modulating neuroinflammatory response through IL-12-mediated cytokine production in chronic stress-induced mice. Brain, Behavior, and Immunity. 2024.",
       href: "https://doi.org/10.1016/j.bbi.2024.07.022",
+    },
+    {
+      id: 8,
+      citation:
+        "Rodriguez E, George N, Lachaux JP, et al. Perception's shadow: long-distance synchronization of human brain activity. Nature. 1999.",
+      href: "https://doi.org/10.1038/17120",
+    },
+    {
+      id: 9,
+      citation:
+        "Buschman TJ, Miller EK. Top-down versus bottom-up control of attention in the prefrontal and posterior parietal cortices. Science. 2007.",
+      href: "https://doi.org/10.1126/science.1138071",
+    },
+    {
+      id: 10,
+      citation:
+        "Gregoriou GG, Gotts SJ, Zhou H, Desimone R. High-frequency, long-range coupling between prefrontal and visual cortex during attention. Science. 2009.",
+      href: "https://doi.org/10.1126/science.1171402",
+    },
+    {
+      id: 11,
+      citation:
+        "Fries P. Rhythms for cognition: communication through coherence. Neuron. 2015.",
+      href: "https://doi.org/10.1016/j.neuron.2015.09.034",
+    },
+    {
+      id: 12,
+      citation:
+        "Dai Z, Shao J, Zhou H, et al. Disrupted fronto-parietal network and default-mode network gamma interactions distinguishing suicidal ideation and suicide attempt in depression. Progress in Neuro-Psychopharmacology and Biological Psychiatry. 2022.",
+      href: "https://doi.org/10.1016/j.pnpbp.2021.110475",
+    },
+    {
+      id: 13,
+      citation:
+        "Dai Z, Zhang S, Wang H, et al. Hampered gamma oscillations induced by sad emotion underlying suicide attempt in major depressive disorder. Psychiatry and Clinical Neurosciences. 2023.",
+      href: "https://doi.org/10.1111/pcn.13487",
+    },
+    {
+      id: 14,
+      citation:
+        "Fee C, Banasr M, Sibille E. Somatostatin-positive gamma-aminobutyric acid interneuron deficits in depression: cortical microcircuit and therapeutic perspectives. Biological Psychiatry. 2017.",
+      href: "https://doi.org/10.1016/j.biopsych.2017.05.024",
+    },
+    {
+      id: 15,
+      citation:
+        "Herrmann CS. Human EEG responses to 1–100 Hz flicker: resonance phenomena in visual cortex and their potential correlation to cognitive phenomena. Experimental Brain Research. 2001.",
+      href: "https://doi.org/10.1007/s002210100682",
+    },
+    {
+      id: 16,
+      citation:
+        "Chan D, Suk HJ, Jackson B, et al. Gamma frequency sensory stimulation in mild probable Alzheimer's dementia patients: results of feasibility and pilot studies. PLOS ONE. 2022.",
+      href: "https://doi.org/10.1371/journal.pone.0278412",
     },
   ];
 
