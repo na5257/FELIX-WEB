@@ -6,7 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "export:brain-figure": "node scripts/export-brain-figure.mjs",
+    "make:strobe-gif": "node scripts/make-strobe-gif.mjs",
+    "make:strobe-text-gif": "node scripts/make-strobe-text-gif.mjs",
+    "render:svg": "node scripts/render-svg.mjs",
+    "make:coupling-figures": "node scripts/make-coupling-figures.mjs",
+    "make:cfc-complexity": "node scripts/make-cfc-complexity.mjs",
+    "make:cfc-live-gif": "node scripts/make-cfc-live-gif.mjs",
+    "make:cfc-beautiful": "node scripts/make-cfc-beautiful.mjs",
+    "make:brain-networks-waves": "node scripts/make-brain-networks-waves.mjs"
   },
   "dependencies": {
     "next": "16.1.0",
@@ -21,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.0",
+    "gifenc": "^1.0.3",
     "tailwindcss": "^4",
     "typescript": "5.9.3"
   }

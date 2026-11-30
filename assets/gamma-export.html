@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brain network figure — export</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #f4f4f4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 40px;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #2c3e2d;
+  }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+    justify-content: center; margin-bottom: 20px; font-size: 13px;
+  }
+  .toolbar label { display: flex; align-items: center; gap: 6px; }
+  .toolbar select, .toolbar button {
+    font-family: inherit; font-size: 13px; padding: 6px 12px;
+    border: 1px solid #4a6b4a44; border-radius: 4px; background: #fff;
+  }
+  .toolbar button {
+    background: #4a6b4a; color: #fff; border-color: #4a6b4a;
+    cursor: pointer; letter-spacing: 0.04em;
+  }
+  .toolbar button:hover { background: #3d5a3d; }
+  #figure {
+    background: #faf0e6;
+    padding: 0 0 22px;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+  #figure.bg-white { background: #ffffff; }
+  #figure.bg-transparent { background: transparent; box-shadow: none; }
+  canvas { display: block; }
+  #c { width: 1200px; height: 560px; }
+  .labels {
+    display: flex; width: 1200px; margin-top: 22px;
+  }
+  .label { flex: 1; text-align: center; }
+  .label .line { width: 28px; height: 1.5px; background: #4a6b4a; margin: 0 auto 10px; opacity: 0.5; }
+  .label h3 { font-size: 14px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; }
+  .legend {
+    display: flex; gap: 28px; margin-top: 16px;
+    justify-content: center; opacity: 0.6; font-size: 11px; letter-spacing: 0.06em;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .hint { margin-top: 16px; font-size: 12px; opacity: 0.55; text-align: center; max-width: 520px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <label>Background
+    <select id="bgSelect">
+      <option value="cream">Cream (website)</option>
+      <option value="white" selected>White (PowerPoint)</option>
+      <option value="transparent">Transparent</option>
+    </select>
+  </label>
+  <label>Left label <input id="leftLabel" value="Functioning network" style="width:180px;padding:5px 8px;border:1px solid #ccc;border-radius:4px;"></label>
+  <label>Right label <input id="rightLabel" value="Chaotic / dysregulated" style="width:180px;padding:5px 8px;border:1px solid #ccc;border-radius:4px;"></label>
+  <button type="button" id="downloadBtn">Download PNG (high-res)</button>
+  <button type="button" id="copyBtn">Copy image to clipboard</button>
+</div>
+
+<div id="figure" class="bg-white">
+  <canvas id="c"></canvas>
+  <div class="labels">
+    <div class="label"><div class="line"></div><h3 id="leftLabelDisplay">Functioning network</h3></div>
+    <div class="label"><div class="line"></div><h3 id="rightLabelDisplay">Chaotic / dysregulated</h3></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#289628"></div>Frontoparietal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#148cba"></div>Dorsal attention</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#a02864"></div>Salience</div>
+  </div>
+</div>
+<p class="hint">Open this file in Chrome or Edge. Use <strong>Download PNG</strong> for slides, or pause on a frame you like and copy. Animation uses a fixed seed so exports are reproducible.</p>
+
+<script>
+function seededRandom(seed) {
+  let s = seed;
+  return () => { s = (s * 16807 + 0) % 2147483647; return s / 2147483647; };
+}
+
+const canvas = document.getElementById('c');
+const dpr = window.devicePixelRatio || 1;
+const CSS_W = 1200, CSS_H = 560;
+canvas.width = CSS_W * dpr;
+canvas.height = CSS_H * dpr;
+const ctx = canvas.getContext('2d');
+ctx.scale(dpr, dpr);
+
+const W = CSS_W, H = CSS_H, halfW = W / 2;
+
+const brainImg = new Image();
+brainImg.src = 'brain-base.png';
+let imgReady = false;
+brainImg.onload = () => { imgReady = true; };
+
+const NETS = {
+  FP: { base:{r:40,g:150,b:40}, glow:{r:70,g:230,b:70}, freq:0.3825 },
+  DA: { base:{r:20,g:140,b:190}, glow:{r:50,g:210,b:255}, freq:0.272 },
+  SN: { base:{r:160,g:40,b:100}, glow:{r:230,g:70,b:150}, freq:0.4675 },
+};
+
+const nodes = [
+  {x:0.24,y:0.44,net:'FP',sz:0.9},
+  {x:0.35,y:0.17,net:'FP',sz:0.8},
+  {x:0.67,y:0.24,net:'FP',sz:1.0},
+  {x:0.68,y:0.21,net:'DA',sz:0.9},
+  {x:0.44,y:0.19,net:'DA',sz:0.8},
+  {x:0.40,y:0.35,net:'DA',sz:0.9},
+  {x:0.57,y:0.37,net:'SN',sz:0.9},
+  {x:0.22,y:0.35,net:'SN',sz:0.8},
+  {x:0.68,y:0.47,net:'SN',sz:0.7},
+];
+
+const withinConn = [];
+for (let i=0;i<nodes.length;i++)
+  for (let j=i+1;j<nodes.length;j++)
+    if (nodes[i].net===nodes[j].net){
+      const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<0.45) withinConn.push([i,j,d]);
+    }
+
+const crossConn=[[1,4],[2,3],[0,7],[5,6],[2,6],[0,5],[4,7],[3,8]];
+
+const rand = seededRandom(42);
+const dysPhase=nodes.map(()=>rand()*Math.PI*2);
+const dysFreq=nodes.map(()=>0.13+rand()*0.765);
+const dysAmp=nodes.map(()=>0.25+rand()*0.55);
+
+const allDysConn = [...withinConn.map(([i,j,d])=>([i,j])), ...crossConn];
+const dysConnReachFreq = allDysConn.map(()=>0.15+rand()*0.4);
+const dysConnReachPhase = allDysConn.map(()=>rand()*Math.PI*2);
+const dysConnMaxReach = allDysConn.map(()=>0.30+rand()*0.35);
+
+function pulse(t,f,p){
+  const raw = .5+.5*Math.sin(t*f*Math.PI*2+p);
+  return raw * raw * (3 - 2 * raw);
+}
+
+function brainClipPath(c, ox, oy, bw, bh) {
+  function p(rx,ry){ return [ox+rx*bw, oy+ry*bh]; }
+  c.beginPath();
+  c.moveTo(...p(0.08,0.52));
+  c.bezierCurveTo(...p(0.04,0.46),...p(0.02,0.38),...p(0.03,0.30));
+  c.bezierCurveTo(...p(0.04,0.22),...p(0.08,0.15),...p(0.14,0.10));
+  c.bezierCurveTo(...p(0.20,0.06),...p(0.28,0.03),...p(0.36,0.02));
+  c.bezierCurveTo(...p(0.44,0.01),...p(0.52,0.01),...p(0.60,0.03));
+  c.bezierCurveTo(...p(0.68,0.05),...p(0.74,0.08),...p(0.80,0.14));
+  c.bezierCurveTo(...p(0.86,0.20),...p(0.90,0.28),...p(0.92,0.36));
+  c.bezierCurveTo(...p(0.93,0.42),...p(0.92,0.48),...p(0.90,0.52));
+  c.bezierCurveTo(...p(0.88,0.56),...p(0.84,0.58),...p(0.80,0.58));
+  c.bezierCurveTo(...p(0.82,0.62),...p(0.86,0.68),...p(0.86,0.74));
+  c.bezierCurveTo(...p(0.86,0.80),...p(0.82,0.86),...p(0.76,0.88));
+  c.bezierCurveTo(...p(0.70,0.90),...p(0.62,0.90),...p(0.56,0.86));
+  c.bezierCurveTo(...p(0.50,0.82),...p(0.46,0.78),...p(0.44,0.74));
+  c.bezierCurveTo(...p(0.42,0.78),...p(0.40,0.84),...p(0.38,0.90));
+  c.bezierCurveTo(...p(0.36,0.92),...p(0.34,0.92),...p(0.32,0.90));
+  c.bezierCurveTo(...p(0.30,0.86),...p(0.30,0.80),...p(0.32,0.74));
+  c.bezierCurveTo(...p(0.28,0.72),...p(0.22,0.68),...p(0.18,0.64));
+  c.bezierCurveTo(...p(0.14,0.60),...p(0.10,0.56),...p(0.08,0.52));
+  c.closePath();
+}
+
+function drawNode(c, cx, cy, intensity, base, glow, sz) {
+  const maxR = 40 * sz;
+  c.save();
+  c.shadowColor = `rgba(${Math.max(0,base.r-40)},${Math.max(0,base.g-40)},${Math.max(0,base.b-40)},${0.15 * intensity})`;
+  c.shadowBlur = 12 * intensity;
+  c.shadowOffsetX = 1; c.shadowOffsetY = 2;
+  c.beginPath(); c.arc(cx, cy, 4*sz, 0, Math.PI*2);
+  c.fillStyle = 'rgba(0,0,0,0.01)'; c.fill();
+  c.restore();
+  for (let r=11;r>=0;r--) {
+    const rr = 3 + (maxR-3) * (r/11) * intensity;
+    const ra = (0.38 - r*0.028) * intensity;
+    if(ra<=0 || rr<1) continue;
+    const g = c.createRadialGradient(cx,cy,0, cx,cy,rr);
+    g.addColorStop(0,   `rgba(${glow.r},${glow.g},${glow.b},${ra})`);
+    g.addColorStop(0.25, `rgba(${glow.r},${glow.g},${glow.b},${ra*0.65})`);
+    g.addColorStop(0.55, `rgba(${glow.r},${glow.g},${glow.b},${ra*0.25})`);
+    g.addColorStop(1,    `rgba(${glow.r},${glow.g},${glow.b},0)`);
+    c.beginPath(); c.arc(cx,cy,rr,0,Math.PI*2);
+    c.fillStyle = g; c.fill();
+  }
+  const cr = (3.5 + intensity*5.5) * sz;
+  const cg = c.createRadialGradient(cx-cr*.22, cy-cr*.22, cr*.08, cx+cr*.05, cy+cr*.05, cr*1.1);
+  const br = base.r, bg = base.g, bb = base.b;
+  cg.addColorStop(0,   `rgba(${Math.min(255,br+120)},${Math.min(255,bg+120)},${Math.min(255,bb+120)},${.7+intensity*.3})`);
+  cg.addColorStop(0.3, `rgba(${Math.min(255,br+60)},${Math.min(255,bg+60)},${Math.min(255,bb+60)},${.6+intensity*.4})`);
+  cg.addColorStop(0.6, `rgba(${br},${bg},${bb},${.55+intensity*.45})`);
+  cg.addColorStop(0.85,`rgba(${Math.max(0,br-30)},${Math.max(0,bg-30)},${Math.max(0,bb-30)},${.45+intensity*.4})`);
+  cg.addColorStop(1,   `rgba(${Math.max(0,br-50)},${Math.max(0,bg-50)},${Math.max(0,bb-50)},${.3+intensity*.3})`);
+  c.beginPath(); c.arc(cx,cy,cr,0,Math.PI*2);
+  c.fillStyle = cg; c.fill();
+  const hlG = c.createRadialGradient(cx-cr*.25, cy-cr*.3, 0, cx-cr*.25, cy-cr*.3, cr*.5);
+  hlG.addColorStop(0,  `rgba(255,255,255,${intensity*0.6})`);
+  hlG.addColorStop(0.5,`rgba(255,255,255,${intensity*0.2})`);
+  hlG.addColorStop(1,  `rgba(255,255,255,0)`);
+  c.beginPath(); c.arc(cx-cr*.25, cy-cr*.3, cr*.5, 0, Math.PI*2);
+  c.fillStyle = hlG; c.fill();
+  const rimG = c.createRadialGradient(cx+cr*.1, cy+cr*.2, cr*.6, cx+cr*.1, cy+cr*.2, cr*1.05);
+  rimG.addColorStop(0, 'rgba(255,255,255,0)');
+  rimG.addColorStop(0.8, `rgba(${glow.r},${glow.g},${glow.b},${intensity*0.08})`);
+  rimG.addColorStop(1,   `rgba(${glow.r},${glow.g},${glow.b},${intensity*0.15})`);
+  c.beginPath(); c.arc(cx, cy, cr*1.05, 0, Math.PI*2);
+  c.fillStyle = rimG; c.fill();
+}
+
+function drawConn(c, x1,y1,x2,y2, intensity, col, thick) {
+  c.save();
+  c.shadowColor = `rgba(${col.r},${col.g},${col.b},${intensity*0.3})`;
+  c.shadowBlur = 6 * intensity;
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
+  c.strokeStyle = `rgba(${col.r},${col.g},${col.b},${.10+intensity*.45})`;
+  c.lineWidth = thick*(.5+intensity*1.8);
+  c.lineCap = 'round';
+  c.stroke();
+  c.restore();
+}
+
+function drawConnReaching(c, x1,y1,x2,y2, reach, intensity, col) {
+  if (reach < 0.01 || intensity < 0.01) return;
+  const dx=x2-x1, dy=y2-y1;
+  const ex1=x1+dx*reach, ey1=y1+dy*reach;
+  const ex2=x2-dx*reach, ey2=y2-dy*reach;
+  const alpha = .15 + intensity * .55;
+  const lw = 1.0 + intensity * 2.0;
+  c.save(); c.lineCap = 'round';
+  c.shadowColor = `rgba(${col.r},${col.g},${col.b},${intensity*0.2})`;
+  c.shadowBlur = 5 * intensity;
+  const gradA = c.createLinearGradient(x1,y1,ex1,ey1);
+  gradA.addColorStop(0,  `rgba(${col.r},${col.g},${col.b},${alpha})`);
+  gradA.addColorStop(0.5,`rgba(${col.r},${col.g},${col.b},${alpha*0.55})`);
+  gradA.addColorStop(0.8,`rgba(${col.r},${col.g},${col.b},${alpha*0.2})`);
+  gradA.addColorStop(1,  `rgba(${col.r},${col.g},${col.b},0)`);
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(ex1,ey1);
+  c.strokeStyle = gradA; c.lineWidth = lw; c.stroke();
+  const gradB = c.createLinearGradient(x2,y2,ex2,ey2);
+  gradB.addColorStop(0,  `rgba(${col.r},${col.g},${col.b},${alpha*0.85})`);
+  gradB.addColorStop(0.5,`rgba(${col.r},${col.g},${col.b},${alpha*0.45})`);
+  gradB.addColorStop(0.8,`rgba(${col.r},${col.g},${col.b},${alpha*0.15})`);
+  gradB.addColorStop(1,  `rgba(${col.r},${col.g},${col.b},0)`);
+  c.beginPath(); c.moveTo(x2,y2); c.lineTo(ex2,ey2);
+  c.strokeStyle = gradB; c.lineWidth = lw*0.85; c.stroke();
+  c.restore();
+}
+
+function npos(n,ox,oy,bw,bh){return{x:ox+n.x*bw,y:oy+n.y*bh}}
+
+const brainDispH=480, brainDispW=brainDispH;
+const brainY=(H-brainDispH)/2-10;
+const leftX=(halfW-brainDispW)/2;
+const rightX=halfW+(halfW-brainDispW)/2;
+
+function drawFrame(t) {
+  ctx.clearRect(0,0,W,H);
+  if(!imgReady) return false;
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  ctx.save(); ctx.filter='opacity(42%)';
+  ctx.drawImage(brainImg,leftX,brainY,brainDispW,brainDispH);
+  ctx.restore();
+  ctx.save(); ctx.filter='grayscale(65%) opacity(32%)';
+  ctx.drawImage(brainImg,rightX,brainY,brainDispW,brainDispH);
+  ctx.restore();
+
+  const sI={};
+  for(const[k,v]of Object.entries(NETS)) sI[k]=pulse(t,v.freq,0);
+
+  ctx.save();
+  brainClipPath(ctx,leftX,brainY,brainDispW,brainDispH);
+  ctx.clip();
+  for(const[i,j]of crossConn){
+    if(i>=nodes.length||j>=nodes.length)continue;
+    const a=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+    const b=npos(nodes[j],leftX,brainY,brainDispW,brainDispH);
+    drawConn(ctx,a.x,a.y,b.x,b.y,(sI[nodes[i].net]+sI[nodes[j].net])/2*0.4,{r:140,g:100,b:80},0.8);
+  }
+  for(const[i,j,d]of withinConn){
+    const a=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+    const b=npos(nodes[j],leftX,brainY,brainDispW,brainDispH);
+    const net=NETS[nodes[i].net];
+    drawConn(ctx,a.x,a.y,b.x,b.y,sI[nodes[i].net],net.base,Math.max(0.6,1.5-d*1.5));
+  }
+  for(let i=0;i<nodes.length;i++){
+    const p=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+    const net=NETS[nodes[i].net];
+    drawNode(ctx,p.x,p.y,sI[nodes[i].net],net.base,net.glow,nodes[i].sz);
+  }
+  ctx.restore();
+
+  ctx.save();
+  brainClipPath(ctx,rightX,brainY,brainDispW,brainDispH);
+  ctx.clip();
+  let ci=0;
+  for(const[i,j,d]of withinConn){
+    const a=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+    const b=npos(nodes[j],rightX,brainY,brainDispW,brainDispH);
+    const net=NETS[nodes[i].net];
+    const av=(pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i]+pulse(t,dysFreq[j],dysPhase[j])*dysAmp[j])/2;
+    const reach=dysConnMaxReach[ci]*pulse(t,dysConnReachFreq[ci],dysConnReachPhase[ci]);
+    drawConnReaching(ctx,a.x,a.y,b.x,b.y,reach,av,net.base);
+    ci++;
+  }
+  for(const[i,j]of crossConn){
+    if(i>=nodes.length||j>=nodes.length){ci++;continue;}
+    const a=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+    const b=npos(nodes[j],rightX,brainY,brainDispW,brainDispH);
+    const av=(pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i]+pulse(t,dysFreq[j],dysPhase[j])*dysAmp[j])/2;
+    const reach=dysConnMaxReach[ci]*pulse(t,dysConnReachFreq[ci],dysConnReachPhase[ci]);
+    drawConnReaching(ctx,a.x,a.y,b.x,b.y,reach,av,{r:120,g:100,b:90});
+    ci++;
+  }
+  for(let i=0;i<nodes.length;i++){
+    const p=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+    const net=NETS[nodes[i].net];
+    const intens=pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i];
+    drawNode(ctx,p.x,p.y,intens,net.base,net.glow,nodes[i].sz);
+  }
+  ctx.restore();
+  return true;
+}
+
+let t0=null;
+function frame(ts){
+  if(!t0)t0=ts;
+  const t=(ts-t0)/1000;
+  if(drawFrame(t)) requestAnimationFrame(frame);
+  else requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function syncLabels() {
+  document.getElementById('leftLabelDisplay').textContent = document.getElementById('leftLabel').value;
+  document.getElementById('rightLabelDisplay').textContent = document.getElementById('rightLabel').value;
+}
+document.getElementById('leftLabel').addEventListener('input', syncLabels);
+document.getElementById('rightLabel').addEventListener('input', syncLabels);
+
+document.getElementById('bgSelect').addEventListener('change', (e) => {
+  const fig = document.getElementById('figure');
+  fig.className = e.target.value === 'cream' ? '' : 'bg-' + e.target.value;
+});
+
+function getBgColor() {
+  const v = document.getElementById('bgSelect').value;
+  if (v === 'white') return '#ffffff';
+  if (v === 'transparent') return null;
+  return '#faf0e6';
+}
+
+async function renderExportCanvas(scale) {
+  const t = 1.35;
+  const figW = 1200, canvasH = 560, labelH = 90, legendH = 36;
+  const totalH = canvasH + labelH + legendH;
+  const out = document.createElement('canvas');
+  out.width = figW * scale;
+  out.height = totalH * scale;
+  const c = out.getContext('2d');
+  c.scale(scale, scale);
+
+  const bg = getBgColor();
+  if (bg) {
+    c.fillStyle = bg;
+    c.fillRect(0, 0, figW, totalH);
+  }
+
+  const snap = document.createElement('canvas');
+  snap.width = CSS_W * 2;
+  snap.height = CSS_H * 2;
+  const sc = snap.getContext('2d');
+  sc.scale(2, 2);
+  const saved = ctx;
+  const tmpCtx = sc;
+  // redraw at fixed t on offscreen canvas
+  const drawAtT = (targetCtx) => {
+    targetCtx.clearRect(0,0,W,H);
+    if(!imgReady) return;
+    targetCtx.imageSmoothingEnabled = true;
+    targetCtx.imageSmoothingQuality = 'high';
+    targetCtx.save(); targetCtx.filter='opacity(42%)';
+    targetCtx.drawImage(brainImg,leftX,brainY,brainDispW,brainDispH);
+    targetCtx.restore();
+    targetCtx.save(); targetCtx.filter='grayscale(65%) opacity(32%)';
+    targetCtx.drawImage(brainImg,rightX,brainY,brainDispW,brainDispH);
+    targetCtx.restore();
+    const sI={};
+    for(const[k,v]of Object.entries(NETS)) sI[k]=pulse(t,v.freq,0);
+    targetCtx.save();
+    brainClipPath(targetCtx,leftX,brainY,brainDispW,brainDispH);
+    targetCtx.clip();
+    for(const[i,j]of crossConn){
+      if(i>=nodes.length||j>=nodes.length)continue;
+      const a=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+      const b=npos(nodes[j],leftX,brainY,brainDispW,brainDispH);
+      drawConn(targetCtx,a.x,a.y,b.x,b.y,(sI[nodes[i].net]+sI[nodes[j].net])/2*0.4,{r:140,g:100,b:80},0.8);
+    }
+    for(const[i,j,d]of withinConn){
+      const a=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+      const b=npos(nodes[j],leftX,brainY,brainDispW,brainDispH);
+      const net=NETS[nodes[i].net];
+      drawConn(targetCtx,a.x,a.y,b.x,b.y,sI[nodes[i].net],net.base,Math.max(0.6,1.5-d*1.5));
+    }
+    for(let i=0;i<nodes.length;i++){
+      const p=npos(nodes[i],leftX,brainY,brainDispW,brainDispH);
+      const net=NETS[nodes[i].net];
+      drawNode(targetCtx,p.x,p.y,sI[nodes[i].net],net.base,net.glow,nodes[i].sz);
+    }
+    targetCtx.restore();
+    targetCtx.save();
+    brainClipPath(targetCtx,rightX,brainY,brainDispW,brainDispH);
+    targetCtx.clip();
+    let ci=0;
+    for(const[i,j,d]of withinConn){
+      const a=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+      const b=npos(nodes[j],rightX,brainY,brainDispW,brainDispH);
+      const net=NETS[nodes[i].net];
+      const av=(pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i]+pulse(t,dysFreq[j],dysPhase[j])*dysAmp[j])/2;
+      const reach=dysConnMaxReach[ci]*pulse(t,dysConnReachFreq[ci],dysConnReachPhase[ci]);
+      drawConnReaching(targetCtx,a.x,a.y,b.x,b.y,reach,av,net.base);
+      ci++;
+    }
+    for(const[i,j]of crossConn){
+      if(i>=nodes.length||j>=nodes.length){ci++;continue;}
+      const a=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+      const b=npos(nodes[j],rightX,brainY,brainDispW,brainDispH);
+      const av=(pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i]+pulse(t,dysFreq[j],dysPhase[j])*dysAmp[j])/2;
+      const reach=dysConnMaxReach[ci]*pulse(t,dysConnReachFreq[ci],dysConnReachPhase[ci]);
+      drawConnReaching(targetCtx,a.x,a.y,b.x,b.y,reach,av,{r:120,g:100,b:90});
+      ci++;
+    }
+    for(let i=0;i<nodes.length;i++){
+      const p=npos(nodes[i],rightX,brainY,brainDispW,brainDispH);
+      const net=NETS[nodes[i].net];
+      const intens=pulse(t,dysFreq[i],dysPhase[i])*dysAmp[i];
+      drawNode(targetCtx,p.x,p.y,intens,net.base,net.glow,nodes[i].sz);
+    }
+    targetCtx.restore();
+  };
+  drawAtT(sc);
+  c.drawImage(snap, 0, 0, figW, canvasH);
+
+  c.fillStyle = '#4a6b4a';
+  c.globalAlpha = 0.5;
+  c.fillRect(figW/4 - 14, canvasH + 10, 28, 1.5);
+  c.fillRect(figW*3/4 - 14, canvasH + 10, 28, 1.5);
+  c.globalAlpha = 1;
+
+  c.fillStyle = '#2c3e2d';
+  c.globalAlpha = 0.7;
+  c.font = '400 14px Georgia, "Times New Roman", serif';
+  c.textAlign = 'center';
+  c.letterSpacing = '2px';
+  const left = document.getElementById('leftLabel').value.toUpperCase();
+  const right = document.getElementById('rightLabel').value.toUpperCase();
+  c.fillText(left, figW/4, canvasH + 38);
+  c.fillText(right, figW*3/4, canvasH + 38);
+  c.globalAlpha = 0.6;
+  c.font = '11px Georgia, "Times New Roman", serif';
+  c.letterSpacing = '0.5px';
+  const legY = canvasH + 72;
+  const leg = [
+    {x: figW/2 - 120, col: '#289628', t: 'Frontoparietal'},
+    {x: figW/2, col: '#148cba', t: 'Dorsal attention'},
+    {x: figW/2 + 120, col: '#a02864', t: 'Salience'},
+  ];
+  for (const item of leg) {
+    c.beginPath();
+    c.arc(item.x - 42, legY, 4, 0, Math.PI*2);
+    c.fillStyle = item.col;
+    c.fill();
+    c.textAlign = 'left';
+    c.fillStyle = '#2c3e2d';
+    c.fillText(item.t, item.x - 32, legY + 4);
+  }
+  return out;
+}
+
+async function downloadPNG() {
+  if (!imgReady) { alert('Brain image still loading — try again in a moment.'); return; }
+  syncLabels();
+  const scale = 3;
+  const out = await renderExportCanvas(scale);
+  const a = document.createElement('a');
+  a.download = 'brain-network-functioning-vs-chaotic.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+}
+
+async function copyToClipboard() {
+  if (!imgReady) { alert('Brain image still loading — try again in a moment.'); return; }
+  syncLabels();
+  const out = await renderExportCanvas(2);
+  out.toBlob(async (blob) => {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      alert('Copied! Paste into PowerPoint with Cmd+V.');
+    } catch (e) {
+      alert('Clipboard copy failed in this browser. Use Download PNG instead.');
+    }
+  }, 'image/png');
+}
+
+window.renderExportCanvas = renderExportCanvas;
+
+document.getElementById('downloadBtn').addEventListener('click', downloadPNG);
+document.getElementById('copyBtn').addEventListener('click', copyToClipboard);
+</script>
+</body>
+</html>

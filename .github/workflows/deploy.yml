@@ -1,8 +1,11 @@
 name: Deploy to GitHub Pages
 
+# NOTE: Auto-deploy on push is disabled while the site is kept local/private
+# pending sign-off from all stakeholders. Re-enable by uncommenting the push
+# trigger below. Manual deploys are still possible via "Run workflow".
 on:
-  push:
-    branches: [main]
+  # push:
+  #   branches: [main]
   workflow_dispatch:
 
 permissions:

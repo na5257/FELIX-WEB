@@ -1,0 +1,47 @@
+FELIX — website preview (private)
+=================================
+
+This is a private, local preview of the FELIX study website. It is NOT online.
+It runs only on your own computer, and nothing is uploaded or published.
+Please do not share it outside the study team.
+
+--------------------------------------------------
+HOW TO OPEN IT
+--------------------------------------------------
+
+On a Mac:
+  1. Double-click "Start FELIX preview (Mac).command".
+  2. The site opens automatically in your web browser.
+  3. A small black window appears — just leave it open while you look.
+  4. When you are finished, close that black window.
+
+  (If macOS says the file is "from an unidentified developer": right-click the
+   file, choose "Open", then click "Open" in the dialog. You only need to do
+   this once.)
+
+On Windows:
+  1. Double-click "Start FELIX preview (Windows).bat".
+  2. The site opens automatically in your web browser.
+  3. A small command window appears — just leave it open while you look.
+  4. When you are finished, close that window.
+
+--------------------------------------------------
+IF THAT DOESN'T WORK
+--------------------------------------------------
+
+The preview needs Python (already installed on Mac; free on Windows from
+python.org). Please use the starter file above rather than opening the HTML
+files directly — opening "index.html" on its own will look broken (no styling),
+because the page needs to be served by the little starter program to load
+correctly.
+
+If you have any trouble opening it, just reply and I'll send a short screen
+recording or a few screenshots instead.
+
+--------------------------------------------------
+FEEDBACK
+--------------------------------------------------
+
+This is a draft for your review before we consider making it public. Any
+comments on the wording, the science page, or anything that looks off are very
+welcome.

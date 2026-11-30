@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="240" viewBox="0 0 160 240">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M0,1 L9,5 L0,9 z" fill="#000"/>
+    </marker>
+    <marker id="ball" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <circle cx="5" cy="5" r="4.2" fill="#000"/>
+    </marker>
+  </defs>
+
+  <!-- nodes -->
+  <circle cx="80" cy="70" r="22" fill="#fff" stroke="#000" stroke-width="2.2"/>
+  <circle cx="80" cy="175" r="22" fill="#fff" stroke="#000" stroke-width="2.2"/>
+
+  <!-- connections between E and I only (self-loops removed) -->
+  <g fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round">
+    <path d="M65,86 Q33,122 65,159" marker-end="url(#arrow)"/>
+    <path d="M95,159 Q127,122 95,86" marker-end="url(#ball)"/>
+  </g>
+
+  <!-- labels -->
+  <text x="80" y="70" text-anchor="middle" dominant-baseline="central" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#000">E</text>
+  <text x="80" y="175" text-anchor="middle" dominant-baseline="central" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#000">I</text>
+</svg>
